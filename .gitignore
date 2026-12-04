@@ -1,36 +1,26 @@
-# Local dependencies and generated builds
+# Dependencies & builds
 node_modules/
-dist/
-.astro/
-.nuxt/
-.output/
 .next/
+out/
+dist/
 coverage/
 test-results/
 playwright-report/
-__pycache__/
-*.pyc
+*.tsbuildinfo
+
+# OS & local scratch
 .DS_Store
 .local/
 .cache/
-/docs/collaboration/board.lock
-/docs/collaboration/.board-*.tmp
+.daytrace/
 
-# Credentials belong outside version history
+# Secrets
 .env
 .env.*
 !.env.example
 *.pem
 *.key
 
-# Owner content is a separate backup/deployment boundary
+# Private owner content stays outside public Git history
 /content/private/**
 !/content/private/.gitkeep
-
-# Keep curated design previews, reports and prompts tracked.
-
-# TypeScript incremental cache
-*.tsbuildinfo
-
-# Runtime content snapshots and owner uploads (including development fixtures)
-.daytrace/

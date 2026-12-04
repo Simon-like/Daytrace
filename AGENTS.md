@@ -1,27 +1,27 @@
-# Kimi / Codex 共用协作入口
+# Daytrace v2 · Antigravity & Codex 协作入口
 
-本文件适用全仓库。项目规则只有一套，完整规则在docs，不在工具配置里复制。
+本仓库已进入 **v2 轻量化重构**（单 Next.js App Router + Tailwind CSS + shadcn/ui + Unified Markdown）。老版本 v1 完整保留在 `archive/v1-legacy` 分支，不再维护。
 
-## 接手顺序
+## 1. 角色分工
 
-1. [当前工作](docs/context/当前工作上下文.md)：最新用户要求与本轮范围。
-2. [稳定共识](docs/context/项目记忆.md)：产品、风格和技术方向。
-3. [共同协作协议](docs/collaboration/README.md)及[中央任务](docs/collaboration/board.json)：认领、边界、交接。
-4. [当前进度](docs/project/项目进度.md)与任务需要的PRD/设计/ADR，按需阅读。
+- **Antigravity（方案 / 审美 / 验收）**：维护 `docs/PRD.md`、`docs/DESIGN.md`、`docs/PLAN.md` 与 `docs/tasks/*.md`；负责视觉与三端交互验收，不越权修改未确认的产品范围。
+- **Codex（编码 / 测试 / Review）**：严格按 `docs/tasks/<M*-codex-task.md>` 执行实现、补齐单测/安全测试/E2E、运行 `pnpm lint && pnpm typecheck && pnpm test && pnpm build` 并做 Code Review。
 
-## 必须遵守
+## 2. 接手必读（共 4 份活文档，禁止新增冗余台账）
 
-- 先认领再修改；Kimi与Codex使用不同owner，任务和状态只写中央台账。
-- 长期只使用`dev`与`main`：日常开发与成果查看基于最新`dev`，`main`只通过明确的`dev → main`合并更新；不再新建agent任务分支。共享路由、契约、依赖与锁文件由集成者串行处理，不覆盖他人现场。
-- 每轮实质改动完成并验证后都要按功能／修复／文档边界独立commit并推送`dev`，不把多轮无关改动堆在工作区或一个提交；提交不等于合并`main`、部署或验收。
-- 项目说明、计划、交接、知识与手册写docs；代码/素材/站点Markdown数据保留原目录。
-- 最新用户指令优先；真实私密数据与凭据不进普通Git、公开构建或测试产物。
-- 本地Demo、合成身份、Chromium视口不能冒充真实iPhone、生产身份或上线验收。
-- 不自动向其他聊天发消息、采购或发布。实际任务决定授权范围。
+1. [产品需求 PRD](docs/PRD.md)：产品范围、三类内容、私密隔离边界与不做清单。
+2. [视觉与组件规范 DESIGN](docs/DESIGN.md)：Sunny Pop 设计 Token、Desktop / iPad / iPhone 三端断点与 `src/components/ui/` shadcn 组件契约。
+3. [重构排期 PLAN](docs/PLAN.md)：M1–M4 里程碑与退出门槛。
+4. [内容协议 CONTENT-GUIDE](docs/CONTENT-GUIDE.md)：Markdown 目录与 Frontmatter 规范。
+5. 当前执行任务单：`docs/tasks/` 下对应里程碑的 `*-codex-task.md`。
 
-```sh
-python3 scripts/task_claim.py status
-python3 scripts/project_check.py
-```
+## 3. 工程与 Git 铁律
 
-局部AGENTS只补充docs规则入口，不另建项目记忆或维护第二套状态。
+- **分支策略**：日常开发统一在 `dev` 提交；`main` 仅在阶段验收通过后由用户明确触发 `dev → main` 合并。不再创建临时 `agent/*` 分支或 worktree。
+- **单应用约束**：所有前端页面与服务端逻辑收敛在单个 Next.js 应用内（`src/app/` + `src/components/` + `src/server/`），不另起独立 H5 应用或独立 NestJS 服务。
+- **设计对齐**：所有 UI 控件必须复用 `src/components/ui/` 下对齐 Sunny Pop 风格的 shadcn/ui（Radix 无头原语 + Tailwind CSS + CVA）组件，禁止在页面里散落不一致的硬编码样式。
+- **安全与私密红线**：
+  - `visibility` 缺省强制按 `private` 处理，绝不自动公开。
+  - 真实私密内容（`content/private/**`）与凭据（`.env*`）严禁进入 Git、公开构建产物、公开搜索索引、RSS 或 sitemap。
+  - 私密保护必须在 `src/server/` 服务端强制执行，绝不靠前端隐藏。
+- **诚实验收**：每轮实质改动必须跑通 `pnpm lint && pnpm typecheck && pnpm build`（以及对应单测/E2E）并按功能边界原子提交；Chromium 模拟视口不能冒充真实 iPhone Safari 验收。

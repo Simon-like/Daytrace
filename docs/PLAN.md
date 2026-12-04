@@ -19,3 +19,11 @@
 3. `pnpm test` 通过（单测 + 安全测试）
 4. `pnpm build` 生产构建通过
 5. Antigravity 浏览器三端实测（Desktop `1280px` / iPad `820px` / iPhone `390px`）视觉与交互验收通过
+
+## 定时任务接力状态（每轮自动更新）
+
+- **当前活跃里程碑**：`M1`（[M1-codex-task.md](tasks/M1-codex-task.md)）
+- **当前阶段状态**：待启动 M1 切片 1（初始化单 Next.js + Tailwind v4 + shadcn/ui 工程骨架）
+- **最近有效提交**：`35d9850`（`dev`）
+- **下一轮唯一优先动作**：按 `docs/tasks/M1-codex-task.md` 第 2–3.2 节初始化单 Next.js 工程、Sunny Pop `globals.css` Token 与 `src/components/ui/` 8 个无头组件，跑通门禁后原子提交到 `dev`。
+- **已知阻塞**：无

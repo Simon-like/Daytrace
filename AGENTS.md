@@ -15,13 +15,28 @@
 4. [内容协议 CONTENT-GUIDE](docs/CONTENT-GUIDE.md)：Markdown 目录与 Frontmatter 规范。
 5. 当前执行任务单：`docs/tasks/` 下对应里程碑的 `*-codex-task.md`。
 
-## 3. 工程与 Git 铁律
+## 3. 工程规范与 Git 自动化铁律
 
-- **分支策略**：日常开发统一在 `dev` 提交；`main` 仅在阶段验收通过后由用户明确触发 `dev → main` 合并。不再创建临时 `agent/*` 分支或 worktree。
-- **单应用约束**：所有前端页面与服务端逻辑收敛在单个 Next.js 应用内（`src/app/` + `src/components/` + `src/server/`），不另起独立 H5 应用或独立 NestJS 服务。
-- **设计对齐**：所有 UI 控件必须复用 `src/components/ui/` 下对齐 Sunny Pop 风格的 shadcn/ui（Radix 无头原语 + Tailwind CSS + CVA）组件，禁止在页面里散落不一致的硬编码样式。
+- **分支与工作区守卫**：
+  - 所有开发与定时任务统一在 `dev` 分支执行，每次开工前必须先确认 `git branch --show-current` 为 `dev` 并检查 `git status`。
+  - **严禁**直接提交或推送到 `main`，**严禁**修改 `archive/v1-legacy`，**严禁**新建临时 `agent/*` 分支或 worktree。
+  - **严禁**执行破坏性 Git 命令（`git reset --hard`、`git push --force`、`git clean -fdx`）；若发现上次中断留下的未提交改动，先审查再决定续做或修复。
+- **单应用与设计对齐约束**：
+  - 所有前端页面与服务端逻辑收敛在单个 Next.js 应用内（`src/app/` + `src/components/` + `src/server/`），不另起独立 H5 应用或独立 NestJS 服务。
+  - 所有 UI 控件必须复用 `src/components/ui/` 下对齐 Sunny Pop 风格的 shadcn/ui（Radix 无头原语 + Tailwind CSS + CVA）组件，禁止在页面里散落不一致的硬编码样式。
+  - TypeScript 严格模式（禁止无理由 `any` / `@ts-ignore`）；核心服务端逻辑与安全边界必须配单测。
+- **提交前质量门禁（缺一不可）**：
+  - 每次实质改动提交前必须顺序跑通：`pnpm lint && pnpm typecheck && pnpm test && pnpm build`（若尚未初始化工程则先完成初始化再校验）。
+  - 门禁失败时**禁止提交**，须修复至全绿，或在 `docs/PLAN.md` 进度区记录阻塞原因后退出。
+- **Git 自动化提交与推送规范**：
+  - 使用 Conventional Commits：`feat(m1): ...`、`fix(ui): ...`、`test(content): ...`、`refactor(server): ...`、`docs(plan): ...`、`chore(setup): ...`。
+  - 按功能边界原子提交（每次定时执行完成 1–2 个清晰子切片即提交，不把半成品或无关改动混在一个 commit）。
+  - 提交前核对 `git diff --cached --name-only`，严禁将 `.env*`、`content/private/**`（除 `.gitkeep`）、`.next/`、`node_modules/` 纳入暂存区。
+  - 本地提交通过门禁后尝试 `git push origin dev`；若无远端认证权限则保留本地干净提交，并在 `docs/PLAN.md` 注明“已本地提交，待手动 push”。
+- **定时任务接力约定**：
+  - 每次执行结束必须更新 `docs/PLAN.md` 底部的「定时任务接力状态」，写明当前里程碑、已完成子项、最新 commit SHA、门禁结果与下一轮唯一优先切片。
 - **安全与私密红线**：
   - `visibility` 缺省强制按 `private` 处理，绝不自动公开。
   - 真实私密内容（`content/private/**`）与凭据（`.env*`）严禁进入 Git、公开构建产物、公开搜索索引、RSS 或 sitemap。
   - 私密保护必须在 `src/server/` 服务端强制执行，绝不靠前端隐藏。
-- **诚实验收**：每轮实质改动必须跑通 `pnpm lint && pnpm typecheck && pnpm build`（以及对应单测/E2E）并按功能边界原子提交；Chromium 模拟视口不能冒充真实 iPhone Safari 验收。
+  - Chromium 模拟视口不能冒充真实 iPhone Safari 验收。

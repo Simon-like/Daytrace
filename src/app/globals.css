@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #FFFDF7;
+  --bg-surface: #FFFFFF;
+  --ink-primary: #18181B;
+  --ink-muted: #52525B;
+  --ink-subtle: #A1A1AA;
+  --pop-blue: #DBEAFE;
+  --pop-yellow: #FEF3C7;
+  --pop-pink: #FCE7F3;
+  --pop-mint: #DCFCE7;
+  --pop-lavender: #EDE9FE;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-ink: var(--ink-primary);
+  --color-muted: var(--ink-muted);
+  --color-subtle: var(--ink-subtle);
+  --color-pop-blue: var(--pop-blue);
+  --color-pop-yellow: var(--pop-yellow);
+  --color-pop-pink: var(--pop-pink);
+  --color-pop-mint: var(--pop-mint);
+  --color-pop-lavender: var(--pop-lavender);
+  --font-sans: "SF Pro Rounded", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", -apple-system, "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Menlo", ui-monospace, monospace;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+}
+
+@layer base {
+  body {
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink-primary);
+    outline-offset: 2px;
+  }
+}
+
+@utility sp-box {
+  border: 1.5px solid var(--ink-primary);
+  box-shadow: 3px 3px 0 var(--ink-primary);
+}
+
+@utility sp-box-sm {
+  border: 1.5px solid var(--ink-primary);
+  box-shadow: 2px 2px 0 var(--ink-primary);
+}
+
+@utility sp-pill {
+  border: 1.5px solid var(--ink-primary);
+}
+
+@utility sp-interactive {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-image: linear-gradient(rgb(24 24 27 / 4%), rgb(24 24 27 / 4%));
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translate(-1.5px, -1.5px);
+        box-shadow: 4.5px 4.5px 0 var(--ink-primary);
+      }
+    }
+  }
+
+  &:active:not(:disabled) {
+    background-image: linear-gradient(rgb(24 24 27 / 9%), rgb(24 24 27 / 9%));
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0 var(--ink-primary);
+    }
+  }
+}
+
+@keyframes sheet-from-right {
+  from { transform: translateX(calc(100% + 0.75rem)); }
+}
+
+@keyframes sheet-from-bottom {
+  from { transform: translateY(calc(100% + 0.75rem)); }
+}
+
+@utility sp-sheet-right {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: sheet-from-right 180ms ease-out;
+  }
+}
+
+@utility sp-sheet-bottom {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: sheet-from-bottom 180ms ease-out;
+  }
+}

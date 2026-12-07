@@ -221,7 +221,7 @@ export async function renderMarkdown(source: string): Promise<RenderedMarkdown> 
   const slugger = new GithubSlugger();
   const pendingCodeBlocks: Array<{
     parent: Root | Element;
-    index: number;
+    node: Element;
     rawLang: string;
     code: string;
   }> = [];
@@ -283,13 +283,15 @@ export async function renderMarkdown(source: string): Promise<RenderedMarkdown> 
 
         if (node.tagName === "pre" && parent && typeof index === "number") {
           const { rawLang, code } = getCodeBlockInfo(node);
-          pendingCodeBlocks.push({ parent, index, rawLang, code });
+          pendingCodeBlocks.push({ parent, node, rawLang, code });
         }
       });
 
       if (pendingCodeBlocks.length > 0) {
         const highlighter = await getHighlighter();
         for (const item of pendingCodeBlocks) {
+          const currentIndex = item.parent.children.indexOf(item.node);
+          if (currentIndex === -1) continue;
           const displayLang = item.rawLang.trim() || "text";
           const lang = await resolveLanguage(highlighter, item.rawLang);
           const highlighted = highlighter.codeToHast(item.code, {
@@ -298,7 +300,7 @@ export async function renderMarkdown(source: string): Promise<RenderedMarkdown> 
           });
           const shikiPre = highlighted.children.find((child) => isElement(child, "pre"));
           if (shikiPre) {
-            item.parent.children[item.index] = buildCodeBlockElement(displayLang, shikiPre);
+            item.parent.children[currentIndex] = buildCodeBlockElement(displayLang, shikiPre);
           }
         }
       }

@@ -3,6 +3,7 @@ import "server-only";
 import { readdir, readFile, realpath } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import matter from "gray-matter";
+import { cache } from "react";
 import { frontmatterSchema, type Frontmatter } from "./schema";
 
 export type PublicPost = Frontmatter & {
@@ -45,8 +46,8 @@ function parsePublicPost(source: string): PublicPost | undefined {
   return { ...result.data, visibility, status, body: parsed.content };
 }
 
-export async function getPublicPosts(): Promise<PublicPost[]> {
-  const root = await realpath(process.env.CONTENT_ROOT || "./content/fixtures");
+const readPublicPosts = cache(async (contentRoot: string): Promise<PublicPost[]> => {
+  const root = await realpath(contentRoot);
   const projectDirectory = await realpath(".");
   const privateDirectory = resolve(projectDirectory, "content/private");
   const posts: PublicPost[] = [];
@@ -57,6 +58,10 @@ export async function getPublicPosts(): Promise<PublicPost[]> {
   }
 
   return posts.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+});
+
+export async function getPublicPosts(): Promise<PublicPost[]> {
+  return readPublicPosts(process.env.CONTENT_ROOT || "./content/fixtures");
 }
 
 export async function getPublicPostById(id: string): Promise<PublicPost | undefined> {

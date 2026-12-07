@@ -1,11 +1,10 @@
 "use client";
 
-import { LockKeyhole, Menu, Search, Sparkles } from "lucide-react";
+import { LockKeyhole, Menu, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { CommandSearch } from "@/components/blog/command-search";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { siteConfig } from "@/lib/site-config";
 
@@ -17,23 +16,6 @@ const links = [
 
 export function TopNav() {
   const pathname = usePathname();
-  const searchTrigger = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    function openSearch(event: KeyboardEvent) {
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        event.key.toLowerCase() === "k" &&
-        !document.querySelector('[role="dialog"]')
-      ) {
-        event.preventDefault();
-        searchTrigger.current?.click();
-      }
-    }
-
-    window.addEventListener("keydown", openSearch);
-    return () => window.removeEventListener("keydown", openSearch);
-  }, []);
 
   const navLinks = links.map(({ href, label }) => (
     <Button
@@ -61,20 +43,7 @@ export function TopNav() {
           {navLinks}
         </nav>
         <div className="flex items-center gap-2 justify-self-end">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button ref={searchTrigger} variant="paper" size="sm" className="gap-1.5">
-                <Search aria-hidden="true" />
-                <span className="md:hidden">搜索</span>
-                <span className="hidden md:inline">搜文章</span>
-                <kbd className="hidden font-mono text-xs text-muted md:inline" aria-hidden="true">⌘K</kbd>
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogTitle>搜文章</DialogTitle>
-              <DialogDescription>M2 上线全局检索。</DialogDescription>
-            </DialogContent>
-          </Dialog>
+          <CommandSearch />
           <Button asChild variant="private" size="icon">
             <Link href="/owner" aria-label="私密空间"><LockKeyhole aria-hidden="true" /></Link>
           </Button>

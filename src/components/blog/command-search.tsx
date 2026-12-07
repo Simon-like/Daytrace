@@ -140,7 +140,8 @@ export function CommandSearch({ owner = false }: { owner?: boolean }) {
           />
           <Input
             ref={inputRef}
-            type="search"
+            type="text"
+            enterKeyHint="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleInputKeyDown}

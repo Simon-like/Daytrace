@@ -1,6 +1,7 @@
 export const siteConfig = {
   name: "有迹",
   englishName: "Daytrace",
+  description: "记录技术实践、生活经验与随想。",
   welcome: {
     title: "你好，欢迎来到有迹",
     intro: "这里收着我的技术笔记、厨房实验和一些随想。记下做过的事，也记下后来想到的办法。",

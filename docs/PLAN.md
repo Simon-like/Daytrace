@@ -10,7 +10,7 @@
 | **M1：工程骨架 + shadcn 组件库 + 首页三端** | ✅ 已验收（Chromium 三端） | 单 Next.js 工程初始化、`src/components/ui/` 完整 Sunny Pop 组件库 + `/design` 预览页、01+02 首页三端响应式 + `content/fixtures` 演示数据 | [M1-codex-task.md](tasks/M1-codex-task.md) |
 | **M2：Markdown 阅读体验 + 归档 + ⌘K 搜索** | ✅ 已验收（Chromium 三端） | Unified + Shiki 服务端渲染、文章详情页（三端目录/代码复制/灯箱/后来补充/关联记录）、归档页、⌘K 全局中文检索 | [M2-codex-task.md](tasks/M2-codex-task.md) |
 | **M3：私密空间与内容校验闭环** | ✅ 已验收（安全审计+三端预检） | 单主人服务端鉴权（HttpOnly Session）、私密正文/图片/搜索严格隔离、`pnpm content:validate` 校验 CLI 与安全负向测试 | [M3-codex-task.md](tasks/M3-codex-task.md) |
-| **M4：分享细节 + 真实内容 + 上线部署** | 🔜 待 Codex / 定时任务执行 | 公开 RSS / sitemap / 动态中文 OG 图、关于页/404、单容器部署与备份手册、导入首批真实 Markdown 与真机 Safari 实测 | [M4-codex-task.md](tasks/M4-codex-task.md) |
+| **M4：分享细节 + 真实内容 + 上线部署** | 🟡 代码与部署预检完成，待真机终验 | 公开 RSS / sitemap / 动态中文 OG 图、关于页/404、单容器部署与备份手册、导入首批真实 Markdown 与真机 Safari 实测 | [M4-codex-task.md](tasks/M4-codex-task.md) |
 
 ## 统一门禁标准（每期必过）
 
@@ -22,9 +22,9 @@
 
 ## 定时任务接力状态（每轮自动更新）
 
-- **当前活跃里程碑**：`M4`（[M4-codex-task.md](tasks/M4-codex-task.md)）
-- **当前阶段状态**：Antigravity 已完成 M1–M3 全量代码安全审计与 Desktop (1280) / iPad (820) / iPhone (390) 三端实测验收（0 console error、0 横向溢出、34/34 单元与安全测试全绿，并修复了搜索框原生+自定义双 `×` 图标问题）；M4 任务单已下发。
-- **最新实现提交**：`124ddd9`（M3 收口）+ 本轮搜索框小修与 M4 拆单。
-- **门禁结果**：Node.js 24.18.0 顺序通过 `pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && pnpm build`。
-- **下一轮唯一优先动作**：按 `docs/tasks/M4-codex-task.md` 启动 **切片 4.1**（公开 `/rss.xml`、`/sitemap.xml`、`/robots.txt` 与 `tests/security/public-feeds.test.ts`），随后依次推进切片 4.2（动态中文 OG 图 + `/about` + `not-found.tsx`）与切片 4.3（生产单容器 `Dockerfile` 与上线/备份手册）。
-- **已知阻塞**：无（真机 iPhone Safari 终验与首批真实文章导入留待 M4 代码收尾后由用户与 Antigravity 协同完成）。
+- **当前活跃里程碑**：`M4`（[M4-codex-task.md](tasks/M4-codex-task.md)），代码已封板。
+- **当前阶段状态**：4.1 公开 RSS、Sitemap 与 Robots（`f0a585d`），4.2 中文分享图、关于页和 404（`e87c389`），4.3 Docker 单容器、部署与备份恢复指南、响应式冒烟脚本（`496ee00`）均已完成。
+- **最新实现提交**：`496ee00`（`dev`）。
+- **门禁结果**：使用 Node.js 24.18.0，每个切片均顺序通过 `pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && pnpm build`，最终 43 项测试全绿，7 篇样本通过内容校验。Docker 镜像构建与运行通过，验证了只读挂载、合成内容恢复、公开与私密隔离、运行时站点地址及 7 个 Chromium 视口。
+- **下一轮唯一优先动作**：等待用户导入首批真实文章，并与 Antigravity 完成真实 iPhone Safari 上线终验。终验通过后由用户触发上线合并。
+- **已知阻塞**：代码交付无阻塞。真实内容导入、真机终验及正式部署尚待完成。

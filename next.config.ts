@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
       source: "/owner/:path*",
       headers: [
         { key: "Cache-Control", value: "private, no-store" },
-        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "Referrer-Policy", value: "same-origin" },
       ],
     }];
   },

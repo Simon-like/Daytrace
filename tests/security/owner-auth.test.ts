@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import nextConfig from "../../next.config";
 import { POST as login } from "../../src/app/api/owner/login/route";
 import { POST as logout } from "../../src/app/api/owner/logout/route";
 import {
@@ -82,6 +83,15 @@ describe("owner authentication", () => {
     const result = logout(request("/api/owner/logout", ""));
     expect(result.headers.get("set-cookie")).toContain("Max-Age=0");
     expect(result.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it("keeps same-origin form origins available without forwarding private page referrers off-site", async () => {
+    const headers = await nextConfig.headers?.();
+    expect(headers).toContainEqual(expect.objectContaining({
+      source: "/owner/:path*",
+      headers: expect.arrayContaining([{ key: "Referrer-Policy", value: "same-origin" }]),
+    }));
+    expect((await login(request("/api/owner/login", passphrase, "null"))).status).toBe(403);
   });
 
   it("throttles repeated failures and allows retry after the window", async () => {

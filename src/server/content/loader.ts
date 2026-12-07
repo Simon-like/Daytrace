@@ -1,11 +1,11 @@
 import "server-only";
 
-import { readdir, readFile, realpath } from "node:fs/promises";
-import { dirname, join, resolve, sep } from "node:path";
-import matter from "gray-matter";
+import { readFile, realpath } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 import { cache } from "react";
 import { hasOwnerSession } from "../auth/session";
 import { frontmatterSchema, type Frontmatter } from "./schema";
+import { getContentRoot, indexFiles, isWithinDirectory, readFrontmatter } from "./source";
 
 export type Post = Frontmatter & { body: string };
 
@@ -14,27 +14,10 @@ export type PublicPost = Post & {
   status: "published";
 };
 
-async function* indexFiles(directory: string, privateDirectory?: string): AsyncGenerator<string> {
-  if (privateDirectory && (directory === privateDirectory || directory.startsWith(privateDirectory + sep))) return;
-
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const path = join(directory, entry.name);
-
-    if (entry.isDirectory()) {
-      yield* indexFiles(path, privateDirectory);
-    } else if (entry.isFile() && entry.name === "index.md") {
-      yield path;
-    }
-  }
-}
-
 function parsePost(source: string): Post | undefined {
-  // Accept plain YAML frontmatter only, so gray-matter cannot select another engine.
-  if (!/^\uFEFF?---[ \t]*\r?\n/u.test(source)) return;
-
-  let parsed: ReturnType<typeof matter>;
+  let parsed: ReturnType<typeof readFrontmatter>;
   try {
-    parsed = matter(source, { language: "yaml" });
+    parsed = readFrontmatter(source);
   } catch {
     return;
   }
@@ -61,24 +44,20 @@ const readPosts = cache(async (contentRoot: string, owner: boolean): Promise<Sto
   for await (const path of indexFiles(root, owner ? undefined : privateDirectory)) {
     const post = parsePost(await readFile(path, "utf8"));
     if (!post) continue;
-    if (path.startsWith(privateDirectory + sep)) post.visibility = "private";
+    if (isWithinDirectory(path, privateDirectory)) post.visibility = "private";
     if (owner || isPublic(post)) posts.push({ post, directory: dirname(path) });
   }
 
   return posts.sort((a, b) => b.post.date.localeCompare(a.post.date) || a.post.id.localeCompare(b.post.id));
 });
 
-function contentRoot() {
-  return process.env.CONTENT_ROOT || "./content/fixtures";
-}
-
 export async function getOwnerPosts(): Promise<Post[]> {
   if (!(await hasOwnerSession())) return [];
-  return (await readPosts(contentRoot(), true)).map(({ post }) => post);
+  return (await readPosts(getContentRoot(), true)).map(({ post }) => post);
 }
 
 export async function getPublicPosts(): Promise<PublicPost[]> {
-  return (await readPosts(contentRoot(), false)).map(({ post }) => post).filter(isPublic);
+  return (await readPosts(getContentRoot(), false)).map(({ post }) => post).filter(isPublic);
 }
 
 export async function getPublicPostById(id: string): Promise<PublicPost | undefined> {
@@ -90,9 +69,9 @@ export async function getOwnerPostById(id: string): Promise<Post | undefined> {
 }
 
 export async function getMediaPostDirectory(id: string): Promise<string | undefined> {
-  const publicPost = (await readPosts(contentRoot(), false)).find(({ post }) => post.id === id);
+  const publicPost = (await readPosts(getContentRoot(), false)).find(({ post }) => post.id === id);
   if (publicPost) return publicPost.directory;
   if (!(await hasOwnerSession())) return;
 
-  return (await readPosts(contentRoot(), true)).find(({ post }) => post.id === id)?.directory;
+  return (await readPosts(getContentRoot(), true)).find(({ post }) => post.id === id)?.directory;
 }

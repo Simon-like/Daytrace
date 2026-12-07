@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const postId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const postId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const date = z.iso.date();
 const text = z.string().trim().min(1);
 const relativePath = text.refine(

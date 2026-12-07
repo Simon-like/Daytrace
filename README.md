@@ -15,3 +15,7 @@
 - [协作入口 AGENTS.md](AGENTS.md)
 
 > 历史 v1 代码与旧文档完整归档于 Git 分支 `archive/v1-legacy`。
+
+## 主人私密空间
+
+在本地 `.env.local` 或生产环境中配置 `OWNER_PASSPHRASE_HASH` 与 `SESSION_SECRET`。口令哈希格式为 `scrypt:<16 字节十六进制盐>:<64 字节十六进制派生值>`，派生使用 Node.js `scryptSync` 的默认参数。会话密钥应从至少 32 个随机字节生成。生产环境通过 HTTPS 使用 `/owner`。

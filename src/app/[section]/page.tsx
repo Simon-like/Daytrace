@@ -3,7 +3,6 @@ import { PlaceholderPage } from "@/components/layout/placeholder-page";
 
 const sections = new Map([
   ["about", { title: "关于", note: "M4 上线关于页。" }],
-  ["owner", { title: "私密空间", note: "M3 上线主人私密空间。" }],
 ]);
 
 export function generateStaticParams() {

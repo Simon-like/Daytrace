@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | **M0：定审美与方案** | ✅ 已完成 | 归档 v1 至 `archive/v1-legacy`；定稿 Sunny Pop 视觉 + 01+02 三端蓝图 + v2 活文档 | — |
 | **M1：工程骨架 + shadcn 组件库 + 首页三端** | 🟡 已编码待三端视觉验收 | 单 Next.js 工程初始化、`src/components/ui/` 完整 Sunny Pop 组件库 + `/design` 预览页、01+02 首页三端响应式 + `content/fixtures` 演示数据 | [M1-codex-task.md](tasks/M1-codex-task.md) |
-| **M2：Markdown 阅读体验 + 归档 + ⌘K 搜索** | 🔜 待 Codex 执行 | Unified + Shiki 服务端渲染、文章详情页（三端目录/代码复制/灯箱/后来补充/关联记录）、归档页、⌘K 全局中文检索 | [M2-codex-task.md](tasks/M2-codex-task.md) |
+| **M2：Markdown 阅读体验 + 归档 + ⌘K 搜索** | 🔄 进行中（2.1 / 2.2 已完成） | Unified + Shiki 服务端渲染、文章详情页（三端目录/代码复制/灯箱/后来补充/关联记录）、归档页、⌘K 全局中文检索 | [M2-codex-task.md](tasks/M2-codex-task.md) |
 | **M3：私密空间与内容校验闭环** | ⏳ 待 M2 验收后拆单 | 单主人服务端鉴权（HttpOnly Session）、私密正文/图片/搜索严格隔离、`pnpm content:validate` 校验 CLI 与安全负向测试 | 待 M2 后生成 |
 | **M4：分享细节 + 真实内容 + 上线部署** | ⏳ 待 M3 验收后拆单 | 公开 RSS / sitemap / 动态中文 OG 图、关于页/404、导入首批真实 Markdown、真机 Safari 实测与生产部署 | 待 M3 后生成 |
 
@@ -23,7 +23,7 @@
 ## 定时任务接力状态（每轮自动更新）
 
 - **当前活跃里程碑**：`M2`（[M2-codex-task.md](tasks/M2-codex-task.md)）
-- **当前阶段状态**：M1 编码与门禁已全绿（`da523dd`）；M2 任务单已就绪，拆分为 3 个原子切片（2.1 Markdown 阅读页 / 2.2 归档时间线 / 2.3 ⌘K 全局中文检索）。
-- **最近有效提交**：`89b111c`（`dev`）
-- **下一轮唯一优先动作**：按 `docs/tasks/M2-codex-task.md` 启动 **切片 2.1**（服务端 Unified + Shiki Markdown 渲染、文章详情页三端目录/代码复制/灯箱/后来补充 + `markdown.test.ts`），跑通门禁后原子提交并继续推进切片 2.2 / 2.3。
+- **当前阶段状态**：已完成 **切片 2.1**（`07aac71`，服务端 Unified + Shiki 渲染、`/posts/[id]` 三端阅读页、三端目录、代码复制、图片灯箱、后来补充与关联记录 + `markdown.test.ts`）与 **切片 2.2**（`8b92cb7`，`/archive` 年份分组时间线与分类/标签 URL Query 筛选 + `archive.test.ts`）；门禁 `lint` / `typecheck` / `test`（3 文件 14 用例）/ `build` 全绿。
+- **最近有效提交**：`8b92cb7`（`dev`）
+- **下一轮唯一优先动作**：按 `docs/tasks/M2-codex-task.md` 推进 **切片 2.3**（`src/server/search/public-search.ts` 严格排除私密与草稿、`GET /api/search`、`CommandSearch` 接入 `TopNav` 替换占位弹窗、`tests/unit/public-search.test.ts`），跑通全量门禁并提交推送。
 - **已知阻塞**：无（注：本机默认 shell 为 Node 20，执行 `pnpm` 必须使用 Node 24：`env PATH="/Users/yingdonglin.1/.nvm/versions/node/v24.18.0/bin:$PATH" pnpm ...`）

@@ -82,11 +82,11 @@ describe("public content loader", () => {
     expect((await getPublicPosts()).map(({ id }) => id)).toEqual(["linked"]);
   });
 
-  it("ships five public sample records and excludes the synthetic private sample", async () => {
+  it("ships six public sample records and excludes the synthetic private sample", async () => {
     vi.stubEnv("CONTENT_ROOT", "");
     const posts = await getPublicPosts();
 
-    expect(posts).toHaveLength(5);
+    expect(posts).toHaveLength(6);
     expect(new Set(posts.map(({ category }) => category))).toEqual(new Set(["tech", "life", "reflection"]));
     expect(posts.filter(({ pinned }) => pinned)).toHaveLength(1);
     expect(posts.filter(({ revisions }) => revisions.length > 0)).toHaveLength(1);

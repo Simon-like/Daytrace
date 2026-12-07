@@ -5,6 +5,11 @@ import { SpotlightCard } from "@/components/blog/spotlight-card";
 import { TopNav } from "@/components/layout/top-nav";
 import { getPublicPosts } from "@/server/content/loader";
 import { toPostPreview } from "@/server/content/preview";
+import { publicShareMetadata } from "@/server/share/metadata";
+
+export function generateMetadata() {
+  return publicShareMetadata();
+}
 
 export default async function HomePage() {
   await connection();

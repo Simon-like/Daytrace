@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
       ],
     }];
   },
+  outputFileTracingIncludes: {
+    "/share/og": ["./assets/share/Daytrace-Share.woff", "./assets/share/OFL.txt"],
+  },
   outputFileTracingExcludes: {
     "/*": ["./content/private/**/*"],
   },

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { siteConfig } from "@/lib/site-config";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "有迹 Daytrace", template: "%s · 有迹 Daytrace" },
-  description: "记录技术实践、生活经验与随想。",
+  description: siteConfig.description,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

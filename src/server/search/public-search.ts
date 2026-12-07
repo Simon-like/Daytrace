@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getPublicPosts, type PublicPost } from "../content/loader";
+import { getPublicPosts, type Post, type PublicPost } from "../content/loader";
 import type { Frontmatter } from "../content/schema";
 
 export type SearchResultItem = {
@@ -30,7 +30,7 @@ function stripMarkdown(markdown: string): string {
     .trim();
 }
 
-function buildSnippet(post: PublicPost, plainBody: string, tokens: string[]): string {
+function buildSnippet(post: Post, plainBody: string, tokens: string[]): string {
   const maxLen = 96;
   if (tokens.length === 0) {
     const base = post.summary?.trim() || plainBody;
@@ -59,8 +59,8 @@ function buildSnippet(post: PublicPost, plainBody: string, tokens: string[]): st
   return `${prefix}${slice}${suffix}`;
 }
 
-export function searchPublicPosts(
-  posts: PublicPost[],
+export function searchPosts(
+  posts: Post[],
   rawQuery: string,
   limit = 8,
 ): SearchResultItem[] {
@@ -79,7 +79,7 @@ export function searchPublicPosts(
   }
 
   const tokens = normalized.split(/\s+/).filter(Boolean);
-  const scored: Array<{ score: number; post: PublicPost; plainBody: string }> = [];
+  const scored: Array<{ score: number; post: Post; plainBody: string }> = [];
 
   for (const post of posts) {
     const titleLower = post.title.toLowerCase();
@@ -129,6 +129,10 @@ export function searchPublicPosts(
     tags: post.tags,
     snippet: buildSnippet(post, plainBody, tokens),
   }));
+}
+
+export function searchPublicPosts(posts: PublicPost[], rawQuery: string, limit = 8): SearchResultItem[] {
+  return searchPosts(posts, rawQuery, limit);
 }
 
 export async function queryPublicSearch(rawQuery: string, limit = 8): Promise<SearchResultItem[]> {

@@ -26,7 +26,9 @@ type SearchResponse = {
   results: SearchHit[];
 };
 
-export function CommandSearch() {
+export function CommandSearch({ owner = false }: { owner?: boolean }) {
+  const scope = owner ? "" : "公开";
+  const articlePath = owner ? "/owner/posts" : "/posts";
   const router = useRouter();
   const listboxId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -38,6 +40,8 @@ export function CommandSearch() {
   const [retryNonce, setRetryNonce] = useState(0);
 
   useEffect(() => {
+    if (owner) return;
+
     function handleShortcut(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -47,7 +51,7 @@ export function CommandSearch() {
 
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
-  }, []);
+  }, [owner]);
 
   useEffect(() => {
     if (!open) return;
@@ -57,7 +61,7 @@ export function CommandSearch() {
     const timer = window.setTimeout(async () => {
       setStatus("loading");
       try {
-        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, {
+        const response = await fetch(`/api/${owner ? "owner/" : ""}search?q=${encodeURIComponent(query)}`, {
           signal: controller.signal,
           cache: "no-store",
         });
@@ -76,14 +80,14 @@ export function CommandSearch() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [open, query, retryNonce]);
+  }, [open, owner, query, retryNonce]);
 
   const navigateToResult = useCallback(
     (hit: SearchHit) => {
       setOpen(false);
-      router.push(`/posts/${hit.id}`);
+      router.push(`${articlePath}/${hit.id}`);
     },
-    [router],
+    [articlePath, router],
   );
 
   function handleInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -109,11 +113,13 @@ export function CommandSearch() {
       <DialogTrigger asChild>
         <Button variant="paper" size="sm" className="gap-1.5">
           <Search aria-hidden="true" />
-          <span className="md:hidden">搜索</span>
-          <span className="hidden md:inline">搜文章</span>
-          <kbd className="hidden font-mono text-xs text-muted md:inline" aria-hidden="true">
-            ⌘K
-          </kbd>
+          {owner ? "私密检索" : (
+            <>
+              <span className="md:hidden">搜索</span>
+              <span className="hidden md:inline">搜文章</span>
+              <kbd className="hidden font-mono text-xs text-muted md:inline" aria-hidden="true">⌘K</kbd>
+            </>
+          )}
         </Button>
       </DialogTrigger>
 
@@ -125,7 +131,7 @@ export function CommandSearch() {
           inputRef.current?.focus();
         }}
       >
-        <DialogTitle className="text-lg">全局搜索</DialogTitle>
+        <DialogTitle className="text-lg">{owner ? "私密检索" : "全局搜索"}</DialogTitle>
 
         <div className="relative mt-3">
           <Search
@@ -139,7 +145,7 @@ export function CommandSearch() {
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleInputKeyDown}
             placeholder="搜标题、标签或正文关键词（支持中英文）..."
-            aria-label="搜索公开文章"
+            aria-label={owner ? "搜索主人空间" : "搜索公开文章"}
             aria-controls={listboxId}
             aria-activedescendant={results[activeIndex] ? `${listboxId}-${results[activeIndex].id}` : undefined}
             className="pr-10 pl-10"
@@ -160,7 +166,7 @@ export function CommandSearch() {
         </div>
 
         <div className="mt-3 flex items-center justify-between text-xs text-muted">
-          <span>{query.trim() ? `找到 ${results.length} 篇公开记录` : "最近公开记录"}</span>
+          <span>{query.trim() ? `找到 ${results.length} 篇${scope}记录` : owner ? "最近记录" : "最近公开记录"}</span>
           <span className="hidden items-center gap-1 font-mono sm:inline-flex">
             ↑↓ 切换 · Enter 打开 · Esc 关闭
           </span>
@@ -188,8 +194,8 @@ export function CommandSearch() {
             </div>
           ) : results.length === 0 ? (
             <div className="rounded-2xl border border-ink/15 bg-canvas p-6 text-center">
-              <p className="text-sm font-semibold">没有找到匹配“{query.trim()}”的公开记录</p>
-              <p className="mt-1 text-xs text-muted">试试更短的关键词，或去归档按标签浏览。</p>
+              <p className="text-sm font-semibold">没有找到匹配“{query.trim()}”的{scope}记录</p>
+              <p className="mt-1 text-xs text-muted">{owner ? "试试更短的关键词。" : "试试更短的关键词，或去归档按标签浏览。"}</p>
             </div>
           ) : (
             <ul id={listboxId} role="listbox" aria-label="搜索结果" className="grid gap-2">
@@ -203,7 +209,8 @@ export function CommandSearch() {
                     aria-selected={isActive}
                   >
                     <Link
-                      href={`/posts/${hit.id}`}
+                      href={`${articlePath}/${hit.id}`}
+                      prefetch={owner ? false : undefined}
                       onClick={() => setOpen(false)}
                       onMouseEnter={() => setActiveIndex(index)}
                       className={cn(

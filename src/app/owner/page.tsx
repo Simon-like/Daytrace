@@ -1,4 +1,6 @@
-import { LockKeyhole, Search } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
+import Link from "next/link";
+import { CommandSearch } from "@/components/blog/command-search";
 import type { Metadata } from "next";
 import { TopNav } from "@/components/layout/top-nav";
 import { Badge } from "@/components/ui/badge";
@@ -67,18 +69,20 @@ async function OwnerRecords() {
     <section className="mt-5 grid gap-4" aria-labelledby="owner-records">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="owner-records" className="text-lg font-bold">我的私密记录</h2>
-        <Button disabled variant="paper"><Search aria-hidden="true" />私密检索</Button>
+        <CommandSearch owner />
       </div>
       {posts.length === 0 ? <p className="text-sm text-muted">暂无私密记录。</p> : (
         <ul className="grid gap-3">
           {posts.map((post) => (
             <li key={post.id}>
-              <PopCard size="sm">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-bold">{post.title}</h3>
-                  {post.status === "draft" && <Badge variant="subtle">草稿</Badge>}
-                </div>
-                <time className="font-mono text-xs text-muted" dateTime={post.date}>{post.date}</time>
+              <PopCard size="sm" interactive asChild>
+                <Link href={`/owner/posts/${post.id}`} prefetch={false} className="block">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-bold">{post.title}</h3>
+                    {post.status === "draft" && <Badge variant="subtle">草稿</Badge>}
+                  </div>
+                  <time className="font-mono text-xs text-muted" dateTime={post.date}>{post.date}</time>
+                </Link>
               </PopCard>
             </li>
           ))}

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { imageReferenceSegments, isLocalImageReference } from "./asset-path";
 import GithubSlugger from "github-slugger";
 import type { Element, ElementContent, Root, RootContent } from "hast";
 import rehypeSanitize from "rehype-sanitize";
@@ -216,7 +217,7 @@ function buildCodeBlockElement(displayLang: string, shikiPre: Element): Element 
  * Render Markdown on the server with sanitization, GFM, TOC extraction,
  * Sunny Pop callouts, responsive table wrappers, and Shiki code blocks.
  */
-export async function renderMarkdown(source: string): Promise<RenderedMarkdown> {
+export async function renderMarkdown(source: string, postId?: string): Promise<RenderedMarkdown> {
   const toc: TocItem[] = [];
   const slugger = new GithubSlugger();
   const pendingCodeBlocks: Array<{
@@ -262,6 +263,15 @@ export async function renderMarkdown(source: string): Promise<RenderedMarkdown> 
         }
 
         if (node.tagName === "img") {
+          const source = node.properties.src;
+          if (postId && typeof source === "string" && isLocalImageReference(source)) {
+            const segments = imageReferenceSegments(source);
+            if (segments) {
+              node.properties.src = `/api/media/${encodeURIComponent(postId)}/${segments.map(encodeURIComponent).join("/")}`;
+            } else {
+              delete node.properties.src;
+            }
+          }
           node.properties = {
             ...node.properties,
             loading: "lazy",

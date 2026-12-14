@@ -75,8 +75,9 @@ describe("public sharing", () => {
     });
   });
 
-  it("emits real PNGs for the home and public article without a shared cache", async () => {
-    for (const id of [undefined, "public-record"]) {
+  it("emits real PNGs for the home, public article and long truncated titles without a shared cache", async () => {
+    await post("long-title", "超长中文标题测试".repeat(12), "visibility: public");
+    for (const id of [undefined, "public-record", "long-title"]) {
       const response = await shareImage(request(id));
       expect(response.status).toBe(200);
       expect(response.headers.get("content-type")).toBe("image/png");

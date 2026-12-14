@@ -8,6 +8,7 @@ vi.mock("server-only", () => ({}));
 import robots from "../../src/app/robots";
 import { GET as rss } from "../../src/app/rss.xml/route";
 import sitemap from "../../src/app/sitemap";
+import { siteUrl } from "../../src/server/share/site-url";
 import { escapeXml } from "../../src/server/share/xml";
 
 let root: string;
@@ -77,5 +78,12 @@ describe("public feed privacy", () => {
     });
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", undefined);
     expect(robots().sitemap).toBe("http://localhost:3000/sitemap.xml");
+  });
+
+  it("rejects non-HTTP(S) and credentialed site URLs", () => {
+    for (const invalid of ["javascript:alert(1)", "https://user:pass@daytrace.example"]) {
+      vi.stubEnv("NEXT_PUBLIC_SITE_URL", invalid);
+      expect(() => siteUrl()).toThrow("NEXT_PUBLIC_SITE_URL");
+    }
   });
 });

@@ -95,4 +95,10 @@ describe("content validation", () => {
     expect(failure.status).toBe(1);
     expect(failure.stderr).toMatch(/broken-image\/index\.md.*broken\.png/);
   });
+
+  it("validates checked-in public content with zero errors or warnings", async () => {
+    const { count, diagnostics } = await validateContent(resolve("content/public"));
+    expect(count).toBeGreaterThanOrEqual(0);
+    expect(diagnostics).toEqual([]);
+  });
 });

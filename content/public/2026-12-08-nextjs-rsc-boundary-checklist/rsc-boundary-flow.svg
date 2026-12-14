@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" role="img" aria-label="Next.js Server 与 Client 边界示意图">
+  <rect width="920" height="420" rx="24" fill="#FFFDF7"/>
+  <rect x="16" y="16" width="888" height="388" rx="20" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5"/>
+
+  <text x="48" y="64" font-family="PingFang SC, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#18181B">App Router 渲染边界与数据流向</text>
+  <text x="48" y="90" font-family="PingFang SC, -apple-system, sans-serif" font-size="14" fill="#52525B">把数据读取和重解析留在服务端，仅把交互叶节点下沉为 Client Component</text>
+
+  <!-- Server Box -->
+  <rect x="52" y="128" width="248" height="224" rx="18" fill="#18181B" transform="translate(4,4)"/>
+  <rect x="52" y="128" width="248" height="224" rx="18" fill="#DBEAFE" stroke="#18181B" stroke-width="2.5"/>
+  <rect x="72" y="148" width="118" height="28" rx="14" fill="#18181B"/>
+  <text x="131" y="167" text-anchor="middle" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#FFFFFF">SERVER ONLY</text>
+  <text x="72" y="206" font-family="PingFang SC, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#18181B">Server Component</text>
+  <text x="72" y="236" font-family="PingFang SC, -apple-system, sans-serif" font-size="13.5" fill="#3F3F46">• 读取 Markdown / 文件系统</text>
+  <text x="72" y="262" font-family="PingFang SC, -apple-system, sans-serif" font-size="13.5" fill="#3F3F46">• Unified + Shiki 语法高亮</text>
+  <text x="72" y="288" font-family="PingFang SC, -apple-system, sans-serif" font-size="13.5" fill="#3F3F46">• 鉴权与私密内容隔离</text>
+  <text x="72" y="324" font-family="Menlo, monospace" font-size="12" fill="#52525B">0 KB 客户端解析包体积</text>
+
+  <!-- Arrow 1 -->
+  <line x1="308" y1="240" x2="366" y2="240" stroke="#18181B" stroke-width="2.5"/>
+  <polygon points="366,232 380,240 366,248" fill="#18181B"/>
+  <text x="342" y="225" text-anchor="middle" font-family="Menlo, monospace" font-size="11.5" fill="#52525B">Props</text>
+
+  <!-- Boundary Box -->
+  <rect x="384" y="128" width="212" height="224" rx="18" fill="#18181B" transform="translate(4,4)"/>
+  <rect x="384" y="128" width="212" height="224" rx="18" fill="#FEF3C7" stroke="#18181B" stroke-width="2.5"/>
+  <rect x="404" y="148" width="124" height="28" rx="14" fill="#FFFFFF" stroke="#18181B" stroke-width="2"/>
+  <text x="466" y="167" text-anchor="middle" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#18181B">"use client"</text>
+  <text x="404" y="206" font-family="PingFang SC, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#18181B">序列化边界</text>
+  <text x="404" y="236" font-family="PingFang SC, -apple-system, sans-serif" font-size="13.5" fill="#3F3F46">• 只传纯 JSON 数据</text>
+  <text x="404" y="262" font-family="PingFang SC, -apple-system, sans-serif" font-size="13.5" fill="#3F3F46">• 避免传递整棵正文 AST</text>
+  <text x="404" y="288" font-family="PingFang SC, -apple-system, sans-serif" font-size="13.5" fill="#3F3F46">• 防止误引入 server-only</text>
+  <text x="404" y="324" font-family="Menlo, monospace" font-size="12" fill="#52525B">toPostPreview(post)</text>
+
+  <!-- Arrow 2 -->
+  <line x1="604" y1="240" x2="662" y2="240" stroke="#18181B" stroke-width="2.5"/>
+  <polygon points="662,232 676,240 662,248" fill="#18181B"/>
+  <text x="638" y="225" text-anchor="middle" font-family="Menlo, monospace" font-size="11.5" fill="#52525B">Hydrate</text>
+
+  <!-- Client Box -->
+  <rect x="680" y="128" width="188" height="224" rx="18" fill="#18181B" transform="translate(4,4)"/>
+  <rect x="680" y="128" width="188" height="224" rx="18" fill="#DCFCE7" stroke="#18181B" stroke-width="2.5"/>
+  <rect x="700" y="148" width="94" height="28" rx="14" fill="#18181B"/>
+  <text x="747" y="167" text-anchor="middle" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#FFFFFF">BROWSER</text>
+  <text x="700" y="206" font-family="PingFang SC, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#18181B">交互叶组件</text>
+  <text x="700" y="236" font-family="PingFang SC, -apple-system, sans-serif" font-size="13.5" fill="#3F3F46">• ⌘K 搜索弹窗</text>
+  <text x="700" y="262" font-family="PingFang SC, -apple-system, sans-serif" font-size="13.5" fill="#3F3F46">• 代码一键复制</text>
+  <text x="700" y="288" font-family="PingFang SC, -apple-system, sans-serif" font-size="13.5" fill="#3F3F46">• 图片灯箱与目录</text>
+  <text x="700" y="324" font-family="Menlo, monospace" font-size="12" fill="#52525B">首屏立即可读</text>
+</svg>

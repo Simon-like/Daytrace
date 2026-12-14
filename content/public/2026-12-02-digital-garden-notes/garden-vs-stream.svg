@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" role="img" aria-label="信息流与数字花园的写作方式对比">
+  <rect width="920" height="400" rx="24" fill="#FFFDF7"/>
+  <rect x="16" y="16" width="888" height="368" rx="20" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5"/>
+
+  <text x="48" y="64" font-family="PingFang SC, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#18181B">动态信息流 vs. 可生长的数字花园</text>
+  <text x="48" y="90" font-family="PingFang SC, -apple-system, sans-serif" font-size="14" fill="#52525B">好笔记不是发出去就结束的快照，而是会随着经验一起长大的活文档</text>
+
+  <!-- Left card: Feed -->
+  <rect x="52" y="124" width="380" height="224" rx="18" fill="#18181B" transform="translate(4,4)"/>
+  <rect x="52" y="124" width="380" height="224" rx="18" fill="#FCE7F3" stroke="#18181B" stroke-width="2.5"/>
+  <rect x="76" y="146" width="112" height="28" rx="14" fill="#FFFFFF" stroke="#18181B" stroke-width="2"/>
+  <text x="132" y="165" text-anchor="middle" font-family="PingFang SC, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#18181B">传统动态流</text>
+  <text x="76" y="206" font-family="PingFang SC, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#18181B">写完即沉底，越新越吵</text>
+  <text x="76" y="240" font-family="PingFang SC, -apple-system, sans-serif" font-size="14" fill="#3F3F46">• 追求一次写到完美，反而迟迟不动笔</text>
+  <text x="76" y="270" font-family="PingFang SC, -apple-system, sans-serif" font-size="14" fill="#3F3F46">• 三个月后有新体会，旧文早已翻不到</text>
+  <text x="76" y="300" font-family="PingFang SC, -apple-system, sans-serif" font-size="14" fill="#3F3F46">• 内容绑在第三方平台，导出迁移很痛苦</text>
+
+  <!-- Right card: Garden -->
+  <rect x="484" y="124" width="380" height="224" rx="18" fill="#18181B" transform="translate(4,4)"/>
+  <rect x="484" y="124" width="380" height="224" rx="18" fill="#DCFCE7" stroke="#18181B" stroke-width="2.5"/>
+  <rect x="508" y="146" width="112" height="28" rx="14" fill="#18181B"/>
+  <text x="564" y="165" text-anchor="middle" font-family="PingFang SC, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">数字花园</text>
+  <text x="508" y="206" font-family="PingFang SC, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#18181B">保留原话，持续补充生长</text>
+  <text x="508" y="240" font-family="PingFang SC, -apple-system, sans-serif" font-size="14" fill="#3F3F46">• 允许短随想与半成品先落盘，慢慢补齐</text>
+  <text x="508" y="270" font-family="PingFang SC, -apple-system, sans-serif" font-size="14" fill="#3F3F46">• 用「后来补充」记录看法和手艺的演变</text>
+  <text x="508" y="300" font-family="PingFang SC, -apple-system, sans-serif" font-size="14" fill="#3F3F46">• 纯 Markdown + 本地附件，随时打包带走</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" role="img" aria-label="手冲 V60 三段注水曲线图">
+  <rect width="920" height="420" rx="24" fill="#FFFDF7"/>
+  <rect x="16" y="16" width="888" height="388" rx="20" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5"/>
+
+  <text x="48" y="64" font-family="PingFang SC, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#18181B">V60 三段注水重量曲线（15g 粉 / 225g 水 / 91°C）</text>
+  <text x="48" y="90" font-family="PingFang SC, -apple-system, sans-serif" font-size="14" fill="#52525B">中浅烘埃塞水洗 · 总时长控制在 2 分 05 秒左右，收尾甜感更干净</text>
+
+  <!-- Chart area -->
+  <rect x="84" y="122" width="760" height="218" rx="14" fill="#FFFDF7" stroke="#18181B" stroke-width="1.5"/>
+
+  <!-- Horizontal grid lines -->
+  <line x1="84" y1="162" x2="844" y2="162" stroke="#E4E4E7" stroke-dasharray="5 5"/>
+  <line x1="84" y1="222" x2="844" y2="222" stroke="#E4E4E7" stroke-dasharray="5 5"/>
+  <line x1="84" y1="282" x2="844" y2="282" stroke="#E4E4E7" stroke-dasharray="5 5"/>
+
+  <!-- Y axis labels -->
+  <text x="70" y="166" text-anchor="end" font-family="Menlo, monospace" font-size="12" fill="#52525B">225g</text>
+  <text x="70" y="226" text-anchor="end" font-family="Menlo, monospace" font-size="12" fill="#52525B">150g</text>
+  <text x="70" y="286" text-anchor="end" font-family="Menlo, monospace" font-size="12" fill="#52525B">75g</text>
+  <text x="70" y="342" text-anchor="end" font-family="Menlo, monospace" font-size="12" fill="#52525B">0g</text>
+
+  <!-- X axis labels -->
+  <text x="110" y="366" text-anchor="middle" font-family="Menlo, monospace" font-size="12" fill="#52525B">0:00</text>
+  <text x="275" y="366" text-anchor="middle" font-family="Menlo, monospace" font-size="12" fill="#52525B">0:35</text>
+  <text x="480" y="366" text-anchor="middle" font-family="Menlo, monospace" font-size="12" fill="#52525B">1:10</text>
+  <text x="685" y="366" text-anchor="middle" font-family="Menlo, monospace" font-size="12" fill="#52525B">1:45</text>
+  <text x="805" y="366" text-anchor="middle" font-family="Menlo, monospace" font-size="12" fill="#52525B">2:05</text>
+
+  <!-- Phase highlight bands -->
+  <rect x="110" y="124" width="165" height="214" fill="#FEF3C7" opacity="0.45"/>
+  <rect x="275" y="124" width="205" height="214" fill="#DBEAFE" opacity="0.4"/>
+  <rect x="480" y="124" width="325" height="214" fill="#DCFCE7" opacity="0.4"/>
+
+  <!-- Pour curve polyline -->
+  <polyline points="110,336 165,312 275,312 430,236 480,236 660,162 805,162" fill="none" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- Milestone dots -->
+  <circle cx="165" cy="312" r="6" fill="#FEF3C7" stroke="#18181B" stroke-width="2.5"/>
+  <circle cx="430" cy="236" r="6" fill="#DBEAFE" stroke="#18181B" stroke-width="2.5"/>
+  <circle cx="660" cy="162" r="6" fill="#DCFCE7" stroke="#18181B" stroke-width="2.5"/>
+
+  <!-- Callout pills -->
+  <rect x="132" y="256" width="128" height="36" rx="10" fill="#FEF3C7" stroke="#18181B" stroke-width="1.8"/>
+  <text x="196" y="279" text-anchor="middle" font-family="PingFang SC, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#18181B">焖蒸 30g · 35s</text>
+
+  <rect x="352" y="182" width="144" height="36" rx="10" fill="#DBEAFE" stroke="#18181B" stroke-width="1.8"/>
+  <text x="424" y="205" text-anchor="middle" font-family="PingFang SC, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#18181B">二段绕圈至 130g</text>
+
+  <rect x="612" y="130" width="166" height="26" rx="10" fill="#DCFCE7" stroke="#18181B" stroke-width="1.8"/>
+  <text x="695" y="147" text-anchor="middle" font-family="PingFang SC, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#18181B">中心慢注至 225g 收尾</text>
+</svg>

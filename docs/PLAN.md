@@ -22,9 +22,9 @@
 
 ## 定时任务接力状态（每轮自动更新）
 
-- **当前活跃里程碑**：`M4`（[M4-codex-task.md](tasks/M4-codex-task.md)），代码已封板。
-- **当前阶段状态**：4.1 公开 RSS、Sitemap 与 Robots（`f0a585d`），4.2 中文分享图、关于页和 404（`e87c389`），4.3 Docker 单容器、部署与备份恢复指南、响应式冒烟脚本（`496ee00`）均已完成。
-- **最新实现提交**：`496ee00`（`dev`）。
-- **门禁结果**：使用 Node.js 24.18.0，每个切片均顺序通过 `pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && pnpm build`，最终 43 项测试全绿，7 篇样本通过内容校验。Docker 镜像构建与运行通过，验证了只读挂载、合成内容恢复、公开与私密隔离、运行时站点地址及 7 个 Chromium 视口。
-- **下一轮唯一优先动作**：等待用户导入首批真实文章，并与 Antigravity 完成真实 iPhone Safari 上线终验。终验通过后由用户触发上线合并。
-- **已知阻塞**：代码交付无阻塞。真实内容导入、真机终验及正式部署尚待完成。
+- **当前活跃里程碑**：`M4`（[M4-codex-task.md](tasks/M4-codex-task.md)），代码已封板（无下一期 `M5` 任务单，严格遵守里程碑封板守卫，未越权开启新里程碑）。
+- **当前阶段状态**：4.1 公开 RSS、Sitemap 与 Robots（`f0a585d`），4.2 中文分享图、关于页和 404（`e87c389`），4.3 Docker 单容器、部署与备份恢复指南、响应式冒烟脚本（`496ee00`）均已完成；本轮补齐 M4 边界测试（`356c0e9`），并入库已校验的 `content/public/` 首批 3 篇公开文章与 Next.js Agent 规则同步（`da557dd`）。
+- **最新实现提交**：`356c0e9` / `da557dd`（`dev`）。
+- **门禁结果**：使用 Node.js 24.18.0，顺序通过 `pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && CONTENT_ROOT=./content/public pnpm content:validate && pnpm build`，共 11 个测试文件 45 项测试全绿，7 篇 `content/fixtures` 样本与 3 篇 `content/public` 公开文章均 0 错误 0 提示；`smoke:responsive` 分别在默认样本与 `CONTENT_ROOT=./content/public` 下通过全部 7 个 Chromium 视口、详情页与 SVG 媒体端点检查。
+- **下一轮唯一优先动作**：待 Antigravity 验收并下发下期任务单（或由用户完成真实 iPhone Safari 终验后触发上线合并）。
+- **已知阻塞**：代码与首批公开内容交付无阻塞；真机 iPhone Safari 终验及正式生产部署待人工完成。

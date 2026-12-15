@@ -46,3 +46,35 @@ revisions:                           # 可选：结构化「后来补充」记�
   - `> [!REVISION 2026-11-05]` → 黄油黄「✏️ 后来补充」贴纸块
   - `> [!NOTE]` → 薄荷绿轻注记
 - 本地新增或修改文章后，运行 `pnpm content:validate` 检查重复 ID、非法日期、断链图片与越界路径。
+
+## 4. 站点近况与关于配置（二期 M5 · `site.md`）
+
+为实现「改近况不改代码」，可在内容根目录放置可选文件 `<CONTENT_ROOT>/site.md`（不参与文章列表扫描），通过标准 YAML Frontmatter 覆盖默认首页 Bento 近况与关于页文案；文件缺失或字段未填时自动回退至 `src/lib/site-config.ts` 内置默认值：
+
+```yaml
+---
+welcome:
+  title: "你好，欢迎来到有迹"
+  intro: "这里收着我的技术笔记、厨房实验和一些随想。"
+  interests:
+    - label: "技术实践"
+      variant: "tech"
+now:
+  title: "最近在忙"
+  detail: "升级内容引擎，把近况也搬进 Markdown。"
+listening:
+  title: "最近在听"
+  detail: "坂本龙一 · Bibo no Aozora"
+kitchen:
+  title: "厨房最新"
+  detail: "手冲 V60 三段式注水微调。"
+about:
+  intro: "你好，我是有迹的作者。"
+  principles:
+    - "技术笔记写下复现条件和排查过程。"
+  githubUrl: "https://github.com/example" # 可选，仅允许 https:// 链接
+---
+```
+
+- `pnpm content:validate` 在检测到 `site.md` 时会一并做 Schema 校验（非法字段类型或非 `http(s)://` 链接报错并精准定位）。
+- **安全边界**：`site.md` 属于公开站点配置，严禁写入任何私密信息或凭据。

@@ -1,7 +1,8 @@
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, symlink, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { clearContentCache, getContentCacheStats } from "../../src/server/content/cache";
 import { getPublicPostById, getPublicPosts } from "../../src/server/content/loader";
 
 vi.mock("server-only", () => ({}));
@@ -18,11 +19,13 @@ async function addPost(id: string, frontmatter = "", date = "2026-11-02", direct
 }
 
 beforeEach(async () => {
+  clearContentCache();
   root = await mkdtemp(join(tmpdir(), "daytrace-content-"));
   vi.stubEnv("CONTENT_ROOT", root);
 });
 
 afterEach(async () => {
+  clearContentCache();
   vi.unstubAllEnvs();
   await rm(root, { recursive: true, force: true });
 });
@@ -91,5 +94,81 @@ describe("public content loader", () => {
     expect(posts.filter(({ pinned }) => pinned)).toHaveLength(1);
     expect(posts.filter(({ revisions }) => revisions.length > 0)).toHaveLength(1);
     expect(await getPublicPostById("fixture-private-sample")).toBeUndefined();
+  });
+
+  it("hits the cross-request snapshot cache when files are unchanged and refreshes incrementally on changes", async () => {
+    await addPost("first", "visibility: public", "2026-11-01");
+    await addPost("second", "visibility: public", "2026-11-02");
+    await addPost("hidden", "visibility: private", "2026-11-03");
+
+    const initial = await getPublicPosts();
+    expect(initial.map(({ id }) => id)).toEqual(["second", "first"]);
+    expect(getContentCacheStats()).toMatchObject({
+      publicMisses: 1,
+      publicHits: 0,
+      fileReads: 3,
+      publicRoots: 1,
+      ownerRoots: 0,
+    });
+
+    // Repeated reads without file changes hit memory snapshot with zero extra file reads.
+    const secondRead = await getPublicPosts();
+    expect(secondRead.map(({ id }) => id)).toEqual(["second", "first"]);
+    expect(getContentCacheStats()).toMatchObject({
+      publicMisses: 1,
+      publicHits: 1,
+      fileReads: 3,
+    });
+
+    // Modify one public post (and ensure mtime advances even if write happens within the same tick).
+    const firstFile = join(root, "first", "index.md");
+    await writeFile(
+      firstFile,
+      `---\nid: first\ntitle: updated-first-title\ncategory: tech\ndate: "2026-11-01"\nvisibility: public\n---\n\n# 更新正文\n`,
+    );
+    const updatedTime = new Date(Date.now() + 5000);
+    await utimes(firstFile, updatedTime, updatedTime);
+
+    const afterEdit = await getPublicPosts();
+    expect(afterEdit.find(({ id }) => id === "first")?.title).toBe("updated-first-title");
+    // "second" is reused from snapshot without re-reading; only "first" and uncached non-public "hidden" are read.
+    expect(getContentCacheStats()).toMatchObject({
+      publicMisses: 2,
+      publicHits: 1,
+      fileReads: 5,
+    });
+
+    // Adding a new post and deleting an existing post both invalidate the snapshot automatically.
+    await addPost("third", "visibility: public", "2026-11-04");
+    await rm(join(root, "second"), { recursive: true, force: true });
+
+    const afterAddDelete = await getPublicPosts();
+    expect(afterAddDelete.map(({ id }) => id)).toEqual(["third", "first"]);
+    expect(await getPublicPostById("second")).toBeUndefined();
+
+    // Flipping visibility from public -> private immediately removes it on next read.
+    await writeFile(
+      firstFile,
+      `---\nid: first\ntitle: updated-first-title\ncategory: tech\ndate: "2026-11-01"\nvisibility: private\n---\n\n# 转为私密\n`,
+    );
+    const laterTime = new Date(Date.now() + 10000);
+    await utimes(firstFile, laterTime, laterTime);
+
+    expect((await getPublicPosts()).map(({ id }) => id)).toEqual(["third"]);
+  });
+
+  it("never scans or reads content/private during public snapshot builds", async () => {
+    vi.stubEnv("CONTENT_ROOT", "./content");
+    const posts = await getPublicPosts();
+    const statsAfterFirst = getContentCacheStats();
+
+    expect(posts.every((post) => post.visibility === "public" && post.status === "published")).toBe(true);
+    expect(statsAfterFirst.ownerRoots).toBe(0);
+
+    await getPublicPosts();
+    expect(getContentCacheStats()).toMatchObject({
+      publicHits: 1,
+      fileReads: statsAfterFirst.fileReads,
+    });
   });
 });

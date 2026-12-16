@@ -25,7 +25,8 @@ import { GET as publicSearch } from "../../src/app/api/search/route";
 import OwnerPostPage from "../../src/app/owner/posts/[id]/page";
 import PublicPostPage, { generateMetadata } from "../../src/app/posts/[id]/page";
 import { createOwnerSession, getOwnerConfig, OWNER_COOKIE } from "../../src/server/auth/session";
-import { getOwnerPosts } from "../../src/server/content/loader";
+import { clearContentCache, getContentCacheStats } from "../../src/server/content/cache";
+import { getOwnerPosts, getPublicPostById, getPublicPosts } from "../../src/server/content/loader";
 import { renderMarkdown } from "../../src/server/content/markdown";
 
 const privateMarker = "synthetic-private-needle";
@@ -53,6 +54,7 @@ ${marker} body
 }
 
 beforeEach(async () => {
+  clearContentCache();
   root = await mkdtemp(join(tmpdir(), "daytrace-privacy-"));
   vi.stubEnv("CONTENT_ROOT", root);
   vi.stubEnv("SESSION_SECRET", "synthetic-privacy-test-secret-only");
@@ -65,6 +67,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  clearContentCache();
   vi.unstubAllEnvs();
   await rm(root, { recursive: true, force: true });
 });
@@ -165,5 +168,34 @@ describe("privacy isolation", () => {
     const rendered = await renderMarkdown("![图](./images/my%20photo.png) ![另一张](../outside.png)", "private");
     expect(rendered.html).toContain('src="/api/media/private/images/my%20photo.png"');
     expect(rendered.html).not.toContain('src="../outside.png"');
+  });
+
+  it("keeps owner and public snapshot caches strictly isolated even after warming owner cache", async () => {
+    signIn();
+    const ownerPosts = await getOwnerPosts();
+    expect(ownerPosts.map(({ id }) => id)).toEqual(["draft", "implicit", "private", "published"]);
+    expect(getContentCacheStats()).toMatchObject({
+      ownerRoots: 1,
+      publicRoots: 0,
+    });
+
+    // Drop owner session and verify anonymous callers never read from the warmed owner bucket.
+    readCookie.mockReset();
+
+    const publicPosts = await getPublicPosts();
+    expect(publicPosts.map(({ id }) => id)).toEqual(["published"]);
+    expect(await getPublicPostById("private")).toBeUndefined();
+    expect(await getPublicPostById("implicit")).toBeUndefined();
+    expect(await getPublicPostById("draft")).toBeUndefined();
+    expect(await getOwnerPosts()).toEqual([]);
+
+    const anonSearch = await publicSearch(searchRequest());
+    expect((await anonSearch.json()).results).toEqual([]);
+
+    for (const id of ["private", "implicit", "draft"]) {
+      await expect(PublicPostPage(article(id))).rejects.toThrow("not-found");
+      expect(JSON.stringify(await generateMetadata(article(id)))).not.toContain(privateMarker);
+      expect((await media(id)).status).toBe(404);
+    }
   });
 });

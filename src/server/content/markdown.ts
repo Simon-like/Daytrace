@@ -1,5 +1,6 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
 import { imageReferenceSegments, isLocalImageReference } from "./asset-path";
 import GithubSlugger from "github-slugger";
 import type { Element, ElementContent, Root, RootContent } from "hast";
@@ -213,11 +214,124 @@ function buildCodeBlockElement(displayLang: string, shikiPre: Element): Element 
   };
 }
 
+export type MarkdownCacheStats = {
+  hits: number;
+  misses: number;
+  compilations: number;
+  size: number;
+};
+
+type MarkdownCacheStore = {
+  entries: Map<string, RenderedMarkdown>;
+  inFlight: Map<string, Promise<RenderedMarkdown>>;
+  hits: number;
+  misses: number;
+  compilations: number;
+};
+
+const MAX_RENDER_CACHE_SIZE = 256;
+const MARKDOWN_CACHE_SYMBOL = Symbol.for("daytrace.markdownCacheStore");
+
+type GlobalWithMarkdownCache = typeof globalThis & {
+  [MARKDOWN_CACHE_SYMBOL]?: MarkdownCacheStore;
+};
+
+function getMarkdownStore(): MarkdownCacheStore {
+  const globalTarget = globalThis as GlobalWithMarkdownCache;
+  if (!globalTarget[MARKDOWN_CACHE_SYMBOL]) {
+    globalTarget[MARKDOWN_CACHE_SYMBOL] = {
+      entries: new Map(),
+      inFlight: new Map(),
+      hits: 0,
+      misses: 0,
+      compilations: 0,
+    };
+  }
+  return globalTarget[MARKDOWN_CACHE_SYMBOL];
+}
+
+function getRenderCacheKey(source: string, postId?: string): string {
+  const digest = createHash("sha256").update(source).digest("hex");
+  const scope = postId === undefined ? "<none>" : encodeURIComponent(postId);
+  return `${scope}:${digest}`;
+}
+
+function cloneRenderedMarkdown(rendered: RenderedMarkdown): RenderedMarkdown {
+  return {
+    html: rendered.html,
+    toc: rendered.toc.map((item) => ({ ...item })),
+  };
+}
+
+function setBoundedRenderEntry(
+  entries: Map<string, RenderedMarkdown>,
+  key: string,
+  value: RenderedMarkdown,
+): void {
+  if (entries.has(key)) {
+    entries.delete(key);
+  } else if (entries.size >= MAX_RENDER_CACHE_SIZE) {
+    const oldestKey = entries.keys().next().value;
+    if (oldestKey !== undefined) {
+      entries.delete(oldestKey);
+    }
+  }
+  entries.set(key, value);
+}
+
+export function clearMarkdownCache(): void {
+  const store = getMarkdownStore();
+  store.entries.clear();
+  store.inFlight.clear();
+  store.hits = 0;
+  store.misses = 0;
+  store.compilations = 0;
+}
+
+export function getMarkdownCacheStats(): MarkdownCacheStats {
+  const store = getMarkdownStore();
+  return {
+    hits: store.hits,
+    misses: store.misses,
+    compilations: store.compilations,
+    size: store.entries.size,
+  };
+}
+
 /**
  * Render Markdown on the server with sanitization, GFM, TOC extraction,
  * Sunny Pop callouts, responsive table wrappers, and Shiki code blocks.
  */
 export async function renderMarkdown(source: string, postId?: string): Promise<RenderedMarkdown> {
+  const store = getMarkdownStore();
+  const cacheKey = getRenderCacheKey(source, postId);
+  const cached = store.entries.get(cacheKey);
+  if (cached) {
+    store.entries.delete(cacheKey);
+    store.entries.set(cacheKey, cached);
+    store.hits += 1;
+    return cloneRenderedMarkdown(cached);
+  }
+
+  store.misses += 1;
+  let pending = store.inFlight.get(cacheKey);
+  if (!pending) {
+    pending = compileMarkdown(source, postId)
+      .then((rendered) => {
+        store.compilations += 1;
+        setBoundedRenderEntry(store.entries, cacheKey, rendered);
+        return rendered;
+      })
+      .finally(() => {
+        store.inFlight.delete(cacheKey);
+      });
+    store.inFlight.set(cacheKey, pending);
+  }
+
+  return cloneRenderedMarkdown(await pending);
+}
+
+async function compileMarkdown(source: string, postId?: string): Promise<RenderedMarkdown> {
   const toc: TocItem[] = [];
   const slugger = new GithubSlugger();
   const pendingCodeBlocks: Array<{

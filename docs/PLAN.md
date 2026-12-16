@@ -25,9 +25,9 @@
 
 ## 定时任务接力状态（每轮自动更新）
 
-- **当前活跃里程碑**：`M5`（[M5-codex-task.md](tasks/M5-codex-task.md)），二期已正式开启（M4 已默认验收通过）。
-- **当前阶段状态**：二期规划（M5–M7）已写入 `docs/PRD.md`、`docs/CONTENT-GUIDE.md`、`docs/PLAN.md`，并已下发 `docs/tasks/M5-codex-task.md`（拆分为 5.1 / 5.2 / 5.3 三个原子切片）；M5 编码尚未开始。
-- **最新实现提交**：`356c0e9` / `da557dd`（M4 终态，`dev`）。
-- **门禁结果**：使用 Node.js 24.18.0，顺序通过 `pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && CONTENT_ROOT=./content/public pnpm content:validate && pnpm build`，共 11 个测试文件 45 项测试全绿，7 篇 `content/fixtures` 样本与 3 篇 `content/public` 公开文章均 0 错误 0 提示。
-- **下一轮唯一优先动作**：执行 [M5-codex-task.md](tasks/M5-codex-task.md) **切片 5.1（服务端跨请求内容索引缓存 + 增量失效 + Markdown/Shiki 渲染缓存）**，补齐缓存命中、增量失效与公私双缓存隔离单测并过门禁提交。
+- **当前活跃里程碑**：`M5`（[M5-codex-task.md](tasks/M5-codex-task.md)），二期进行中。
+- **当前阶段状态**：**切片 5.1 已完成**（新增 `src/server/content/cache.ts` 实现按 `realpath(contentRoot)` 与 `public`/`owner` 物理分桶的跨请求内存快照缓存及基于 `rel + mtimeMs + size` 的增量失效，更新 `src/server/content/loader.ts` 与 `src/server/content/markdown.ts` 有界 256 条 LRU 渲染缓存，补齐缓存命中/增量刷新/LRU 淘汰及 owner 预热后匿名不泄露测试）；待推进切片 5.2、5.3。
+- **最新实现提交**：`813b310`（`feat(m5): add cross-request content index and markdown caches`，`dev`）。
+- **门禁结果**：使用 Node.js 24.18.0，顺序通过 `pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && CONTENT_ROOT=./content/public pnpm content:validate && pnpm build`，共 11 个测试文件 49 项测试全绿，7 篇 `content/fixtures` 样本与 3 篇 `content/public` 公开文章均 0 错误 0 提示。
+- **下一轮唯一优先动作**：执行 [M5-codex-task.md](tasks/M5-codex-task.md) **切片 5.2（双隔离中文检索引擎升级：预计算索引 + `Intl.Segmenter` 中文分词 + Sunny Pop 纯 React 命中高亮）**，补齐中文分词、XSS 防护与公私索引隔离测试并过门禁提交。
 - **已知阻塞**：无代码阻塞；上线前真实 iPhone Safari 终验延后至发版合并 `main` 前人工完成。

@@ -26,8 +26,8 @@
 ## 定时任务接力状态（每轮自动更新）
 
 - **当前活跃里程碑**：`M5`（[M5-codex-task.md](tasks/M5-codex-task.md)），二期进行中。
-- **当前阶段状态**：**切片 5.1 已完成**（新增 `src/server/content/cache.ts` 实现按 `realpath(contentRoot)` 与 `public`/`owner` 物理分桶的跨请求内存快照缓存及基于 `rel + mtimeMs + size` 的增量失效，更新 `src/server/content/loader.ts` 与 `src/server/content/markdown.ts` 有界 256 条 LRU 渲染缓存，补齐缓存命中/增量刷新/LRU 淘汰及 owner 预热后匿名不泄露测试）；待推进切片 5.2、5.3。
-- **最新实现提交**：`813b310`（`feat(m5): add cross-request content index and markdown caches`，`dev`）。
-- **门禁结果**：使用 Node.js 24.18.0，顺序通过 `pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && CONTENT_ROOT=./content/public pnpm content:validate && pnpm build`，共 11 个测试文件 49 项测试全绿，7 篇 `content/fixtures` 样本与 3 篇 `content/public` 公开文章均 0 错误 0 提示。
-- **下一轮唯一优先动作**：执行 [M5-codex-task.md](tasks/M5-codex-task.md) **切片 5.2（双隔离中文检索引擎升级：预计算索引 + `Intl.Segmenter` 中文分词 + Sunny Pop 纯 React 命中高亮）**，补齐中文分词、XSS 防护与公私索引隔离测试并过门禁提交。
+- **当前阶段状态**：**切片 5.1、5.2 已完成**（切片 5.2 新增 `src/server/search/search-index.ts` 与 `src/components/blog/highlight-text.tsx`，在 `src/server/content/cache.ts` / `loader.ts` 中随 `public`/`owner` 物理隔离快照同步预计算检索索引并增量复用，引入 Node 24 内置 `Intl.Segmenter("zh-CN", { granularity: "word" })` 支持连续中文多词分词、字段加权（标题 > 标签 > 摘要 > 正文）与高密度摘要窗口定位，扩展 `SearchResultItem.matchedTerms` 并在 `src/components/blog/command-search.tsx` 使用纯 React 文本切分渲染 `<mark className="rounded bg-pop-yellow px-0.5 text-ink">` 高亮，补齐分词、缓存复用、XSS 防护与公私索引隔离测试）；待推进切片 5.3。
+- **最新实现提交**：`26b3a61`（`feat(m5): upgrade dual-isolated Chinese search engine and highlight rendering`，`dev`）。
+- **门禁结果**：使用 Node.js 24.18.0，顺序通过 `pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate && CONTENT_ROOT=./content/public pnpm content:validate && pnpm build`，共 11 个测试文件 54 项测试全绿，7 篇 `content/fixtures` 样本与 3 篇 `content/public` 公开文章均 0 错误 0 提示。
+- **下一轮唯一优先动作**：执行 [M5-codex-task.md](tasks/M5-codex-task.md) **切片 5.3（配置内容化 `CONTENT_ROOT/site.md` + 校验闭环与首页/关于页/分享元数据接入）**，补齐 Schema/链接/回退测试并过门禁提交；完成后按里程碑封板守卫更新状态待 Antigravity 验收并下发 `M6-codex-task.md`。
 - **已知阻塞**：无代码阻塞；上线前真实 iPhone Safari 终验延后至发版合并 `main` 前人工完成。

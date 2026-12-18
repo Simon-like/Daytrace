@@ -4,6 +4,7 @@ import { CornerDownLeft, Loader2, RotateCcw, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { HighlightText } from "@/components/blog/highlight-text";
 import { categoryLabels } from "@/components/blog/post-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ type SearchHit = {
   date: string;
   tags: string[];
   snippet: string;
+  matchedTerms?: string[];
 };
 
 type SearchResponse = {
@@ -235,10 +237,12 @@ export function CommandSearch({ owner = false }: { owner?: boolean }) {
                           {isActive && <CornerDownLeft className="size-3.5 text-ink" aria-hidden="true" />}
                         </span>
                       </div>
-                      <p className="mt-1.5 font-bold leading-snug text-ink">{hit.title}</p>
+                      <p className="mt-1.5 font-bold leading-snug text-ink">
+                        <HighlightText text={hit.title} terms={hit.matchedTerms} active={isActive} />
+                      </p>
                       {hit.snippet && (
                         <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
-                          {hit.snippet}
+                          <HighlightText text={hit.snippet} terms={hit.matchedTerms} active={isActive} />
                         </p>
                       )}
                     </Link>

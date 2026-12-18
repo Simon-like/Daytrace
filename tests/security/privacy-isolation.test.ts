@@ -28,6 +28,7 @@ import { createOwnerSession, getOwnerConfig, OWNER_COOKIE } from "../../src/serv
 import { clearContentCache, getContentCacheStats } from "../../src/server/content/cache";
 import { getOwnerPosts, getPublicPostById, getPublicPosts } from "../../src/server/content/loader";
 import { renderMarkdown } from "../../src/server/content/markdown";
+import { queryOwnerSearch, queryPublicSearch } from "../../src/server/search/public-search";
 
 const privateMarker = "synthetic-private-needle";
 const salt = Buffer.alloc(16, 2);
@@ -197,5 +198,33 @@ describe("privacy isolation", () => {
       expect(JSON.stringify(await generateMetadata(article(id)))).not.toContain(privateMarker);
       expect((await media(id)).status).toBe(404);
     }
+  });
+
+  it("keeps precomputed public and owner search indexes physically isolated across queries", async () => {
+    await post("zh-private", "visibility: private", "私密手冲温度记录");
+
+    signIn();
+    const ownerHits = await queryOwnerSearch("私密手冲温度");
+    expect(ownerHits.map(({ id }) => id)).toEqual(["zh-private"]);
+    expect(getContentCacheStats()).toMatchObject({
+      ownerRoots: 1,
+      publicRoots: 0,
+    });
+
+    // Drop session: precomputed owner search index must be completely unreachable.
+    readCookie.mockReset();
+    expect(await queryOwnerSearch("私密手冲温度")).toEqual([]);
+    expect((await ownerSearch(new NextRequest("http://localhost/search?q=私密手冲温度"))).status).toBe(401);
+
+    // Public search index builds independently and never includes private or draft posts.
+    expect(await queryPublicSearch("私密手冲温度")).toEqual([]);
+    expect(await queryPublicSearch(privateMarker)).toEqual([]);
+    const pubHits = await queryPublicSearch("synthetic-public");
+    expect(pubHits.map(({ id }) => id)).toEqual(["published"]);
+    expect(pubHits[0].matchedTerms).toContain("synthetic-public");
+    expect(getContentCacheStats()).toMatchObject({
+      ownerRoots: 1,
+      publicRoots: 1,
+    });
   });
 });

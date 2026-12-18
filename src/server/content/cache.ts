@@ -2,6 +2,13 @@ import "server-only";
 
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { dirname, relative, resolve } from "node:path";
+import {
+  buildSearchDocument,
+  buildSearchIndexFromDocuments,
+  clearSearchIndexStats,
+  type SearchDocument,
+  type SearchIndex,
+} from "../search/search-index";
 import { frontmatterSchema, type Frontmatter } from "./schema";
 import { indexFiles, isWithinDirectory, readFrontmatter } from "./source";
 
@@ -33,12 +40,14 @@ type FileCacheEntry = {
   mtimeMs: number;
   size: number;
   stored: StoredPost;
+  searchDoc: SearchDocument;
 };
 
 type ScopedSnapshot = {
   fingerprint: string;
   posts: StoredPost[];
   byFile: Map<string, FileCacheEntry>;
+  searchIndex: SearchIndex;
 };
 
 type ScannedFile = {
@@ -51,7 +60,7 @@ type ScannedFile = {
 type ContentCacheStore = {
   publicSnapshots: Map<string, ScopedSnapshot>;
   ownerSnapshots: Map<string, ScopedSnapshot>;
-  inFlight: Map<string, Promise<StoredPost[]>>;
+  inFlight: Map<string, Promise<ScopedSnapshot>>;
   stats: {
     publicHits: number;
     publicMisses: number;
@@ -126,7 +135,7 @@ async function buildOrHitSnapshot(
   privateDirectory: string,
   cacheKey: string,
   scope: ContentScope,
-): Promise<StoredPost[]> {
+): Promise<ScopedSnapshot> {
   const store = getCacheStore();
   const files: ScannedFile[] = [];
   const excluded = scope === "public" ? privateDirectory : undefined;
@@ -153,20 +162,20 @@ async function buildOrHitSnapshot(
     bucket.set(cacheKey, existing);
     if (scope === "public") store.stats.publicHits += 1;
     else store.stats.ownerHits += 1;
-    return existing.posts;
+    return existing;
   }
 
   if (scope === "public") store.stats.publicMisses += 1;
   else store.stats.ownerMisses += 1;
 
   const nextByFile = new Map<string, FileCacheEntry>();
-  const posts: StoredPost[] = [];
+  const entries: FileCacheEntry[] = [];
 
   for (const file of files) {
     const previous = existing?.byFile.get(file.rel);
     if (previous && previous.mtimeMs === file.mtimeMs && previous.size === file.size) {
       nextByFile.set(file.rel, previous);
-      posts.push(previous.stored);
+      entries.push(previous);
       continue;
     }
 
@@ -187,28 +196,39 @@ async function buildOrHitSnapshot(
     }
 
     const stored: StoredPost = { post, directory: dirname(file.path) };
-    nextByFile.set(file.rel, {
+    const entry: FileCacheEntry = {
       mtimeMs: file.mtimeMs,
       size: file.size,
       stored,
-    });
-    posts.push(stored);
+      searchDoc: buildSearchDocument(post),
+    };
+    nextByFile.set(file.rel, entry);
+    entries.push(entry);
   }
 
-  posts.sort((a, b) => b.post.date.localeCompare(a.post.date) || a.post.id.localeCompare(b.post.id));
-  setBoundedSnapshot(bucket, cacheKey, {
+  entries.sort(
+    (a, b) =>
+      b.stored.post.date.localeCompare(a.stored.post.date) ||
+      a.stored.post.id.localeCompare(b.stored.post.id),
+  );
+  const posts = entries.map((entry) => entry.stored);
+  const searchIndex = buildSearchIndexFromDocuments(entries.map((entry) => entry.searchDoc));
+
+  const snapshot: ScopedSnapshot = {
     fingerprint,
     posts,
     byFile: nextByFile,
-  });
+    searchIndex,
+  };
+  setBoundedSnapshot(bucket, cacheKey, snapshot);
 
-  return posts;
+  return snapshot;
 }
 
-export async function loadScopedPosts(
+export async function loadScopedSnapshot(
   contentRoot: string,
   scope: ContentScope,
-): Promise<StoredPost[]> {
+): Promise<ScopedSnapshot> {
   const root = await realpath(contentRoot);
   const projectDirectory = await realpath(".");
   const privatePath = resolve(projectDirectory, "content/private");
@@ -227,6 +247,20 @@ export async function loadScopedPosts(
   return loadPromise;
 }
 
+export async function loadScopedPosts(
+  contentRoot: string,
+  scope: ContentScope,
+): Promise<StoredPost[]> {
+  return (await loadScopedSnapshot(contentRoot, scope)).posts;
+}
+
+export async function loadScopedSearchIndex(
+  contentRoot: string,
+  scope: ContentScope,
+): Promise<SearchIndex> {
+  return (await loadScopedSnapshot(contentRoot, scope)).searchIndex;
+}
+
 export function clearContentCache(): void {
   const store = getCacheStore();
   store.publicSnapshots.clear();
@@ -239,6 +273,7 @@ export function clearContentCache(): void {
     ownerMisses: 0,
     fileReads: 0,
   };
+  clearSearchIndexStats();
 }
 
 export function getContentCacheStats(): ContentCacheStats {
